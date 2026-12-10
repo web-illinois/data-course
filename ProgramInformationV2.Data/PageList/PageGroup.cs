@@ -203,7 +203,10 @@
             },
             { SidebarEnum.TransferInformation, [
                     new("Save Information to JSON", "/transfer/savejson"),
-                    new("Load JSON Information to the Server", "/transfer/loadjson")
+                    new("Load JSON Information to the Server", "/transfer/loadjson"),
+                    new("Transfer Items to Production", "/transfer/production"),
+                    new("Transfer Items to Test Environment", "/transfer/test"),
+                    new("Download Images", "/transfer/images"),
                 ]
             },
             { SidebarEnum.ConfigurationNoSource, [

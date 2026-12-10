@@ -41,6 +41,7 @@ namespace ProgramInformationV2.Components.Pages.Course {
             if (string.IsNullOrWhiteSpace(Rubric)) {
                 await Layout.AddMessage("Need to fill out a rubric and course number for the import to start");
             } else if (string.IsNullOrWhiteSpace(CourseNumber)) {
+                await Layout.AddMessage($"Starting import.");
                 if (Rubric.Contains(',')) {
                     foreach (var item in Rubric.Split(',')) {
                         _ = await CourseImportManager.ImportRubric(item, _sourceCode);

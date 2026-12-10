@@ -49,6 +49,8 @@ namespace ProgramInformationV2.Data.DataHelpers {
 
         public async Task<Source> GetSource(string sourceCode) => await _programRepository.ReadAsync(c => c.Sources.FirstOrDefault(s => s.Code == sourceCode.ToLowerInvariant())) ?? new Source();
 
+        public async Task<bool> DoesSourceHaveTest(string sourceCode) => await _programRepository.ReadAsync(c => c.Sources.Any(s => (s.Code + "!") == sourceCode.ToLowerInvariant()));
+
         public async Task<bool> SaveSource(Source source) => await _programRepository.UpdateAsync(source) > 0;
 
         public async Task<string> GetBaseUrlFromSource(string sourceCode) {

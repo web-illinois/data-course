@@ -9,6 +9,9 @@
         public string DetailImageUrl { get; set; } = "";
         public string ImageAltText { get; set; } = "";
         public string ImageUrl { get; set; } = "";
+        public string ImageSecondaryAltText { get; set; } = "";
+        public string ImageSecondaryUrl { get; set; } = "";
+
         public string InternalSearch { get; set; } = "";
         public string JobTypeInformation { get; set; } = "";
         public string ProfessionalInformation { get; set; } = "";
@@ -27,6 +30,7 @@
         public string Url { get; set; } = "";
         public string UrlFull { get; set; } = "";
         public string WhoShouldApply { get; set; } = "";
+        public string VideoDescription { get; set; } = "";
         public string VideoUrl { get; set; } = "";
 
         public static string ConvertVideoToEmbed(string href) {
