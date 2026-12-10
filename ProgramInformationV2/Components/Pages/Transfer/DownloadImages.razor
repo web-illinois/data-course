@@ -8,5 +8,15 @@
     <p>Click the button below to download all images to your local machine. You may need to allow multiple downloads in your browser. Note that this is only items that are available in the current source, and are stored in the course application data storage. Images that are references by external links are not included.</p>
     <p>This process may take a long time, depending on the number of files.</p>
     <p>If you need to make a lot of changes to the images, you can download them here, make the changes, and then upload the images one-by-one to the program / credential / course. There is not a batch upload at this time.</p>
-    <p><button class="ilw-button" @onclick="Download" @onblur="Layout.RemoveMessage">Download Images</button></p>
+    <p><button class="ilw-button" @onclick="Download" disabled="@IsDownloading" @onblur="Layout.RemoveMessage">@(IsDownloading ? "Downloading..." : "Download Images")</button></p>
+
+    @if (IsDownloading || FileList.Count > 0) {
+        <p>Downloaded @DownloadCount of @TotalFileCount files.</p>
+        <h2>File links</h2>
+        <ul>
+            @foreach (var file in FileList) {
+                <li><a href="@file" target="_blank" rel="noopener noreferrer">@file</a></li>
+            }
+        </ul>
+    }
 </ilw-content>
