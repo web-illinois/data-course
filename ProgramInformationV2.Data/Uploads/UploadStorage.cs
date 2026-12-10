@@ -58,7 +58,6 @@ namespace ProgramInformationV2.Data.Uploads {
             return GetFullPath(newFilename);
         }
 
-
         public async Task<string> Upload(string name, string contentType, Stream stream) {
             try {
                 var filename = $"{name}{StaticLookup.SupportedImageTypes[contentType]}";
@@ -71,6 +70,26 @@ namespace ProgramInformationV2.Data.Uploads {
                 Console.WriteLine(e.ToString());
                 return "";
             }
+        }
+
+        public async Task<List<Tuple<string, string>>> ListFiles(string prefix) {
+            var blobServiceClient = GetServiceClient();
+            var containerClient = blobServiceClient.GetBlobContainerClient(GetContainer());
+            var files = new List<Tuple<string, string>>();
+
+            await foreach (var blob in containerClient.GetBlobsAsync(BlobTraits.None, BlobStates.None, prefix, CancellationToken.None)) {
+                files.Add(Tuple.Create(blob.Name, GetFullPath(blob.Name)));
+            }
+
+            return files;
+        }
+
+        public async Task<Stream> OpenRead(string url) {
+            var filename = Uri.UnescapeDataString(url.Split('/').Last());
+            var blobServiceClient = GetServiceClient();
+            var containerClient = blobServiceClient.GetBlobContainerClient(GetContainer());
+            var blobClient = containerClient.GetBlobClient(filename);
+            return await blobClient.OpenReadAsync();
         }
 
         private string GetContainer(bool isImage = true) => _azureImageContainerName;

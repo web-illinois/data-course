@@ -13,14 +13,19 @@
     <UrlText Title="Alternate Link URL" FieldItems="FieldItems" @bind-Value="ProgramItem.AlternateUrl"></UrlText>
     <MediumText Title="Alternate Link Text" FieldItems="FieldItems" @bind-Value="ProgramItem.AlternateUrlTitle"></MediumText>
     <div class="image-box">
-        <ImageControl Title="Program Image" @ref="@_imageProgramImage" FieldItems="FieldItems" @bind-Value="ProgramItem.SummaryImageUrl" ItemId="@ProgramItem.Id"></ImageControl>
-        <MediumText Title="Program Image Alternative Text" FieldItems="FieldItems" @bind-Value="ProgramItem.SummaryImageAltText"></MediumText>
+        <ImageControl Title="Image" @ref="@_imageProgramImage" FieldItems="FieldItems" @bind-Value="ProgramItem.SummaryImageUrl" ItemId="@ProgramItem.Id"></ImageControl>
+        <MediumText Title="Image Alternative Text" FieldItems="FieldItems" @bind-Value="ProgramItem.SummaryImageAltText"></MediumText>
     </div>
     <div class="image-box">
-        <ImageControl Title="Detail Program Image" @ref="@_imageDetailProgramImage" FieldItems="FieldItems" @bind-Value="ProgramItem.DetailImageUrl" ItemId="@ProgramItem.Id"></ImageControl>
-        <MediumText Title="Detail Program Image Alternative Text" FieldItems="FieldItems" @bind-Value="ProgramItem.DetailImageAltText"></MediumText>
+        <ImageControl Title="Detail Image" @ref="@_imageDetailProgramImage" FieldItems="FieldItems" @bind-Value="ProgramItem.DetailImageUrl" ItemId="@ProgramItem.Id"></ImageControl>
+        <MediumText Title="Detail Image Alternative Text" FieldItems="FieldItems" @bind-Value="ProgramItem.DetailImageAltText"></MediumText>
+    </div>
+    <div class="image-box">
+        <ImageControl Title="Alternative Image" @ref="@_imageAlternativeProgramImage" FieldItems="FieldItems" @bind-Value="ProgramItem.ImageSecondaryUrl" ItemId="@ProgramItem.Id"></ImageControl>
+        <MediumText Title="Alternative Image Alternative Text" FieldItems="FieldItems" @bind-Value="ProgramItem.ImageSecondaryAltText"></MediumText>
     </div>
     <MediumText Title="Video URL" FieldItems="FieldItems" @bind-Value="ProgramItem.VideoUrl"></MediumText>
+    <LargeText Title="Video Description" FieldItems="FieldItems" @bind-Value="ProgramItem.VideoDescription"></LargeText>
     <button class="ilw-button ilw-theme-orange-solid" @onclick="Save" @onblur="Layout.RemoveMessage">Save</button>
     <ViewLink Title="Program" Url="@ProgramItem.UrlFull"></ViewLink>
     <NothingDisplayed Screen="Data.DataModels.FieldType.Link" FieldItems="FieldItems"></NothingDisplayed>

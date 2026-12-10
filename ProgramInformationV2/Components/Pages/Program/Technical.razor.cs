@@ -11,7 +11,7 @@ using ProgramInformationV2.Search.Setters;
 namespace ProgramInformationV2.Components.Pages.Program {
 
     public partial class Technical {
-        public bool IsTest { get; set; }
+        public bool HasTest { get; set; }
         public IEnumerable<FieldItem> FieldItems { get; set; } = default!;
 
         [CascadingParameter]
@@ -71,7 +71,7 @@ namespace ProgramInformationV2.Components.Pages.Program {
 
         protected override async Task OnInitializedAsync() {
             var sourceCode = await Layout.CheckSource();
-            IsTest = sourceCode.EndsWith('!');
+            HasTest = await SourceHelper.DoesSourceHaveTest(sourceCode);
             var id = await Layout.GetCachedId();
             ProgramItem = await ProgramGetter.GetProgram(id);
             FieldItems = await FieldManager.GetMergedFieldItems(sourceCode, new ProgramGroup(), FieldType.Technical);

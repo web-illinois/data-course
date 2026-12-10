@@ -13,6 +13,7 @@ namespace ProgramInformationV2.Components.Pages.Credential {
     public partial class Link {
         private ImageControl _imageUrl = default!;
         private ImageControl _imageDetailUrl = default!;
+        private ImageControl _imageAlternativeUrl = default!;
         public Search.Models.Credential CredentialItem { get; set; } = new Search.Models.Credential();
         public IEnumerable<FieldItem> FieldItems { get; set; } = default!;
 
@@ -52,6 +53,9 @@ namespace ProgramInformationV2.Components.Pages.Credential {
             }
             if (_imageDetailUrl != null) {
                 _ = await _imageDetailUrl.SaveFileToPermanent();
+            }
+            if (_imageAlternativeUrl != null) {
+                _ = await _imageAlternativeUrl.SaveFileToPermanent();
             }
             _ = await ProgramSetter.SetCredential(CredentialItem);
             await Layout.Log(CategoryType.Credential, FieldType.Link, CredentialItem);
