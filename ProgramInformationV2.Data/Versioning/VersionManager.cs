@@ -1,11 +1,13 @@
 ﻿using ProgramInformationV2.Data.Uploads;
+using ProgramInformationV2.Search.Getters;
 using ProgramInformationV2.Search.Models;
 using ProgramInformationV2.Search.Setters;
 
 namespace ProgramInformationV2.Data.Versioning {
-    public class VersionManager(UploadStorage uploadStorage, ProgramSetter programSetter) {
+    public class VersionManager(UploadStorage uploadStorage, ProgramSetter programSetter, ProgramGetter programGetter) {
         private readonly UploadStorage _uploadStorage = uploadStorage;
         private readonly ProgramSetter _programSetter = programSetter;
+        private readonly ProgramGetter _programGetter = programGetter;
 
         public async Task<Program> CopyProgramFromProduction(Program program) {
             var productionSource = program.Source.Trim('!') + "-";
@@ -25,6 +27,36 @@ namespace ProgramInformationV2.Data.Versioning {
             program.Prepare();
             _ = await _programSetter.SetProgram(program);
             return program ?? new Program();
+        }
+
+        public async Task<int> CopyAllProgramsFromProduction(string source) {
+            var productionSource = source.Trim('!') + "-";
+            var testSource = productionSource + "!-";
+            var programList = await _programGetter.GetAllProgramsBySource(source, "", "");
+            var count = 0;
+            foreach (var programGenericItem in programList) {
+                var program = await _programGetter.GetProgram(programGenericItem.Id);
+                if (program != null) {
+                    await CopyProgramFromProduction(program);
+                    count++;
+                }
+            }
+            return count;
+        }
+
+        public async Task<int> TransferAllProgramsToProduction(string source) {
+            var productionSource = source.Trim('!') + "-";
+            var testSource = productionSource + "!-";
+            var programList = await _programGetter.GetAllProgramsBySource(source, "", "");
+            var count = 0;
+            foreach (var programGenericItem in programList) {
+                var program = await _programGetter.GetProgram(programGenericItem.Id);
+                if (program != null) {
+                    await TransferProgramToProduction(program);
+                    count++;
+                }
+            }
+            return count;
         }
 
         public async Task<Program> TransferProgramToProduction(Program program) {

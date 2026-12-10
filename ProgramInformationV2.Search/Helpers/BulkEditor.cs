@@ -13,6 +13,21 @@ namespace ProgramInformationV2.Search.Helpers {
             return responsePrograms.Success && responseCourses.Success && responseRequirementSets.Success ? source + " deleted" : source + " not deleted";
         }
 
+        public async Task<string> DeleteAllPrograms(string source) {
+            var responsePrograms = await _openSearchLowLevelClient.DeleteByQueryAsync<StringResponse>(UrlTypes.Programs.ConvertToUrlString(), GenerateDeleteJson(source));
+            return responsePrograms.Success ? source + " deleted" : source + " not deleted";
+        }
+
+        public async Task<string> DeleteAllCourses(string source) {
+            var responseCourses = await _openSearchLowLevelClient.DeleteByQueryAsync<StringResponse>(UrlTypes.Courses.ConvertToUrlString(), GenerateDeleteJson(source));
+            return responseCourses.Success ? source + " deleted" : source + " not deleted";
+        }
+
+        public async Task<string> DeleteAllRequirementSets(string source) {
+            var responseRequirementSets = await _openSearchLowLevelClient.DeleteByQueryAsync<StringResponse>(UrlTypes.RequirementSets.ConvertToUrlString(), GenerateDeleteJson(source));
+            return responseRequirementSets.Success ? source + " deleted" : source + " not deleted";
+        }
+
         public async Task<string> DeleteTags(string source, string listName, string oldTag) => await UpdateTags(source, listName, oldTag, "");
 
         public async Task<bool> UpdateRequirementSets(string courseId, string courseTitle, string courseUrl) {

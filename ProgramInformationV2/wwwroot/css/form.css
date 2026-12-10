@@ -154,6 +154,12 @@ main ilw-content .ils-input-entry-compact, main ilw-content .ils-input-entry-che
         width: fit-content;
     }
 
+main ilw-content .ils-input-disclaimer {
+    display: flex;
+    column-gap: 20px;
+    margin-bottom: 20px;
+}
+
 @media screen and (prefers-reduced-motion: reduce) {
     main .ils-toggle-slider span, main .ils-toggle-slider span:before {
         transition: none;

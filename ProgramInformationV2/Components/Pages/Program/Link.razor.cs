@@ -12,6 +12,7 @@ namespace ProgramInformationV2.Components.Pages.Program {
 
     public partial class Link {
         private ImageControl _imageDetailProgramImage = default!;
+        private ImageControl _imageAlternativeProgramImage = default!;
 
         private ImageControl _imageProgramImage = default!;
 
@@ -45,6 +46,9 @@ namespace ProgramInformationV2.Components.Pages.Program {
             }
             if (_imageDetailProgramImage != null) {
                 _ = await _imageDetailProgramImage.SaveFileToPermanent();
+            }
+            if (_imageAlternativeProgramImage != null) {
+                _ = await _imageAlternativeProgramImage.SaveFileToPermanent();
             }
             _ = await ProgramSetter.SetProgram(ProgramItem);
             await Layout.Log(CategoryType.Program, FieldType.Link, ProgramItem);

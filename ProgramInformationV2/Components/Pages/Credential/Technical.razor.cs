@@ -5,6 +5,7 @@ using ProgramInformationV2.Data.DataHelpers;
 using ProgramInformationV2.Data.DataModels;
 using ProgramInformationV2.Data.FieldList;
 using ProgramInformationV2.Data.PageList;
+using ProgramInformationV2.Data.Versioning;
 using ProgramInformationV2.Search.Getters;
 using ProgramInformationV2.Search.Models;
 using ProgramInformationV2.Search.Setters;
@@ -22,6 +23,7 @@ namespace ProgramInformationV2.Components.Pages.Credential {
 
         [CascadingParameter]
         public SidebarLayout Layout { get; set; } = default!;
+        public bool HasTest { get; set; }
 
         public bool UsePrograms { get; set; }
 
@@ -42,11 +44,32 @@ namespace ProgramInformationV2.Components.Pages.Credential {
 
         [Inject]
         protected SourceHelper SourceHelper { get; set; } = default!;
+        [Inject]
+        protected VersionManager VersionManager { get; set; } = default!;
 
         public async Task BackToProgram() {
             await Layout.SetCacheId(CredentialItem?.ProgramId ?? "");
             NavigationManager.NavigateTo("/program/credentiallist", true);
         }
+        public async Task CopyFromProduction() {
+            var programItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId);
+            var productionProgramItem = await ProgramGetter.GetProgram(programItem.Id.Replace("!", ""));
+            if (productionProgramItem == null || productionProgramItem.Id != programItem.Id.Replace("!", "")) {
+                await Layout.AddMessage("No corresponding program found in production.");
+                return;
+            }
+            programItem = await VersionManager.CopyProgramFromProduction(productionProgramItem);
+            await Layout.Log(CategoryType.Program, FieldType.Technical, programItem, "Copied from Production");
+            await Layout.AddMessage("Program copied from production successfully. You can start editing immediately.");
+        }
+
+        public async Task TransferToProduction() {
+            var programItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId);
+            var newProgram = await VersionManager.TransferProgramToProduction(programItem);
+            await Layout.Log(CategoryType.Program, FieldType.Technical, newProgram, "Transferred to Production");
+            await Layout.AddMessage("Program transferred to production successfully.");
+        }
+
 
         public async Task Delete() {
             Layout.RemoveDirty();
@@ -83,6 +106,7 @@ namespace ProgramInformationV2.Components.Pages.Credential {
                 NavigationManager.NavigateTo("/");
             }
             CredentialItem = await CredentialGetter.GetCredential(id);
+            HasTest = await SourceHelper.DoesSourceHaveTest(sourceCode);
             UsePrograms = await SourceHelper.DoesSourceUseItem(sourceCode, CategoryType.Program);
             ProgramList = await ProgramGetter.GetAllProgramsBySource(sourceCode, _searchGenericItem == null ? "" : _searchGenericItem.SearchItem, _searchGenericItem == null ? "" : _searchGenericItem.Department ?? "");
             ProgramTitle = ProgramList.FirstOrDefault(x => x.Id == CredentialItem.ProgramId)?.Title ?? "Unknown Program";

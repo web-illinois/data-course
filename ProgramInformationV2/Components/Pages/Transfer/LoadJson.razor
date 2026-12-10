@@ -9,18 +9,16 @@
     <p>You may load program data (including credentials), course data (including sections), and requirement sets. If the ID is the same as an existing item, it will overwrite it. Otherwise, it will add it to the existing set.</p>
     <p>Note that this may take a while to run. Also note that the ID of the items must start with the source. If you are copying data from another source, you need to manually change the ID and source to reflect the new source.</p>
     <p>You can only use the configuration load on a blank source.</p>
-    <ilw-content>
-        <div class="ils-input-entry">
-            <label for="filetype">File type</label>
-            <select id="filetype" type="text" @bind="FileType">
-                <option value=""></option>
-                <option value="Programs">Programs</option>
-                <option value="Courses">Courses</option>
-                <option value="RequirementSets">Requirement Sets</option>
-                <option value="Configuration">Configuration (see notes)</option>
-            </select>
-        </div>
-    </ilw-content>
+    <div class="ils-input-entry">
+        <label for="filetype">File type</label>
+        <select id="filetype" type="text" @bind="FileType">
+            <option value=""></option>
+            <option value="Programs">Programs / Credentials</option>
+            <option value="Courses">Courses / Sections</option>
+            <option value="RequirementSets">Requirement Sets</option>
+            <option value="Configuration">Configuration (see notes)</option>
+        </select>
+    </div>
     <InputFile OnChange="@LoadFile" style="width: calc(100% - 60px); height: initial; padding: 20px 30px; font: 700 1.188rem / 1.25rem var(--il-font-sans);" />
     <p><button class="ilw-button" @onclick="Load" @onblur="Layout.RemoveMessage">Load JSON File</button></p>
 </ilw-content>
