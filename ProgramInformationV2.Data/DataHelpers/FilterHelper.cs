@@ -11,6 +11,8 @@ namespace ProgramInformationV2.Data.DataHelpers {
         private readonly BulkEditor? _bulkEditor = bulkEditor;
         private readonly ProgramRepository _programRepository = programRepository ?? throw new ArgumentNullException("programRepository");
 
+        private static readonly JsonSerializerOptions options = new() { WriteIndented = true };
+
         public async Task<IEnumerable<IGrouping<TagType, TagSource>>> GetAllFilters(string source) =>
             await _programRepository.ReadAsync(c => c.TagSources.Include(c => c.Source).Where(ts => ts.Source != null && ts.Source.Code == source).OrderBy(ts => ts.Order).GroupBy(rv => rv.TagType));
 
@@ -31,7 +33,8 @@ namespace ProgramInformationV2.Data.DataHelpers {
                 source.Id = 0;
             }
             var instructions = await _programRepository.ReadAsync(c => c.FieldSources.Where(i => i.SourceId == sourceId).OrderBy(i => i.CategoryType).ThenBy(i => i.Title).ToList());
-            return JsonSerializer.Serialize(new { source, filters, instructions });
+
+            return JsonSerializer.Serialize(new { source, filters, instructions }, options: options);
         }
 
         public async Task<string> ImportFiltersFromJson(string source, string json) {
