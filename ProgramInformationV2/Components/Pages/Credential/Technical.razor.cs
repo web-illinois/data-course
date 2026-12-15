@@ -51,25 +51,53 @@ namespace ProgramInformationV2.Components.Pages.Credential {
             await Layout.SetCacheId(CredentialItem?.ProgramId ?? "");
             NavigationManager.NavigateTo("/program/credentiallist", true);
         }
+
         public async Task CopyFromProduction() {
-            var programItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId);
-            var productionProgramItem = await ProgramGetter.GetProgram(programItem.Id.Replace("!", ""));
-            if (productionProgramItem == null || productionProgramItem.Id != programItem.Id.Replace("!", "")) {
+            if (CredentialItem.Source.EndsWith("!")) {
+                await Layout.AddMessage("You are in a test environment -- this is not available in this environment.");
+                return;
+            }
+            var productionSource = CredentialItem.Source.Trim('!') + "-";
+            var testSource = CredentialItem.Source.Trim('!') + "!-";
+            var productionProgramItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId.Replace(testSource, productionSource));
+            if (productionProgramItem == null || string.IsNullOrWhiteSpace(productionProgramItem.Id)) {
                 await Layout.AddMessage("No corresponding program found in production.");
                 return;
             }
-            programItem = await VersionManager.CopyProgramFromProduction(productionProgramItem);
-            await Layout.Log(CategoryType.Program, FieldType.Technical, programItem, "Copied from Production");
-            await Layout.AddMessage("Program copied from production successfully. You can start editing immediately.");
+            var newProgram = await VersionManager.CopyProgramFromProduction(productionProgramItem);
+            foreach (var credential in newProgram.Credentials) {
+                if (credential.Id == CredentialItem.Id) {
+                    CredentialItem = credential;
+                    break;
+                }
+            }
+            await Layout.Log(CategoryType.Credential, FieldType.Technical, CredentialItem, "Copied from Production");
+            await Layout.AddMessage("Program / credential copied from production to test successfully.");
         }
 
         public async Task TransferToProduction() {
-            var programItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId);
-            var newProgram = await VersionManager.TransferProgramToProduction(programItem);
-            await Layout.Log(CategoryType.Program, FieldType.Technical, newProgram, "Transferred to Production");
+            if (CredentialItem.Source.EndsWith("!")) {
+                await Layout.AddMessage("You are in a test environment -- this is not available in this environment.");
+                return;
+            }
+            var productionSource = CredentialItem.Source.Trim('!') + "-";
+            var testSource = CredentialItem.Source.Trim('!') + "!-";
+            var testProgramItem = await ProgramGetter.GetProgram(CredentialItem.ProgramId.Replace(productionSource, testSource));
+
+            if (testProgramItem == null || string.IsNullOrWhiteSpace(testProgramItem.Id)) {
+                await Layout.AddMessage("No corresponding program found in production.");
+                return;
+            }
+            var newProgram = await VersionManager.TransferProgramToProduction(testProgramItem);
+            foreach (var credential in newProgram.Credentials) {
+                if (credential.Id == CredentialItem.Id) {
+                    CredentialItem = credential;
+                    break;
+                }
+            }
+            await Layout.Log(CategoryType.Credential, FieldType.Technical, CredentialItem, "Transferred to Production");
             await Layout.AddMessage("Program transferred to production successfully.");
         }
-
 
         public async Task Delete() {
             Layout.RemoveDirty();
