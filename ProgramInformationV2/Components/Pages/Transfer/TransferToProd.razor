@@ -10,11 +10,12 @@
         <p>The only people who have access to transfer from production to test or test to production are production administrators.</p>
         <p>To review your changes, you will need to have your IT administrator create a sample site that points to the test environment.</p>
     } else {
-        <p>You have a test environment. You can use this page to transfer data from your test environment to the production environment. <strong>This will overwrite all of your production data.</strong> You should make sure you have a <a href="/transfer/savejson">backup of your test data</a> before proceeding.</p>
+        <p>You have a test environment. You can use this page to transfer data from your test environment to the production environment. <strong>This will overwrite all of your production data.</strong> You should make sure you have a <a href="/transfer/savejson">backup of your production data</a> before proceeding.</p>
         <p>This will overwrite all your images stored in the course application data storage in the production environment. <a href="/transfer/images">You can download your images</a> before proceeding.</p>
         <p>You should ensure that you transfer all relevant information. For example, if you have added courses, and then added courses to requirement sets, and then added the requirement sets to credentials and programs, you should transfer all of these changes to production to ensure consistency.</p>
         <p>If you are loading courses from the Illinois Catalog, Canvas, or Coursera, you should do that through the Course Import functionality.</p>
         <p>This page overwrites all items from production. If you just wish to overwrite a single item, you can go to the <em>Technical</em> section of that item to transfer it individually.</p>
+        <p>You must be in the production environment to transfer data.</p>
         <div class="ils-input-entry">
             <label for="filetype">Transfer Type</label>
             <select id="filetype" type="text" @bind="FileType">
