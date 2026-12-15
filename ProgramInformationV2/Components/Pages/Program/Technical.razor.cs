@@ -53,20 +53,43 @@ namespace ProgramInformationV2.Components.Pages.Program {
         }
 
         public async Task CopyFromProduction() {
-            var productionProgramItem = await ProgramGetter.GetProgram(ProgramItem.Id.Replace("!", ""));
-            if (productionProgramItem == null || productionProgramItem.Id != ProgramItem.Id.Replace("!", "")) {
+            if (ProgramItem.Source.EndsWith("!")) {
+                await Layout.AddMessage("You are in a test environment -- this is not available in this environment.");
+                return;
+            }
+            var productionSource = ProgramItem.Source.Trim('!') + "-";
+            var testSource = ProgramItem.Source.Trim('!') + "!-";
+            var productionProgramItem = await ProgramGetter.GetProgram(ProgramItem.Id.Replace(testSource, productionSource));
+            if (productionProgramItem == null || string.IsNullOrWhiteSpace(productionProgramItem.Id)) {
                 await Layout.AddMessage("No corresponding program found in production.");
                 return;
             }
-            ProgramItem = await VersionManager.CopyProgramFromProduction(productionProgramItem);
-            await Layout.Log(CategoryType.Program, FieldType.Technical, ProgramItem, "Copied from Production");
-            await Layout.AddMessage("Program copied from production successfully. You can start editing immediately.");
+            var newProgram = await VersionManager.CopyProgramFromProduction(productionProgramItem);
+            await Layout.Log(CategoryType.Program, FieldType.Technical, newProgram, "Copied from Production");
+            if (ProgramItem.Id == newProgram.Id) {
+                ProgramItem = newProgram;
+            }
+            await Layout.AddMessage("Program copied from production to test successfully.");
         }
 
         public async Task TransferToProduction() {
-            var newProgram = await VersionManager.TransferProgramToProduction(ProgramItem);
+            if (ProgramItem.Source.EndsWith("!")) {
+                await Layout.AddMessage("You are in a test environment -- this is not available in this environment.");
+                return;
+            }
+            var productionSource = ProgramItem.Source.Trim('!') + "-";
+            var testSource = ProgramItem.Source.Trim('!') + "!-";
+            var testProgramItem = await ProgramGetter.GetProgram(ProgramItem.Id.Replace(productionSource, testSource));
+            if (testProgramItem == null || string.IsNullOrWhiteSpace(testProgramItem.Id)) {
+                await Layout.AddMessage("No corresponding program found in test.");
+                return;
+            }
+            var newProgram = await VersionManager.TransferProgramToProduction(testProgramItem);
             await Layout.Log(CategoryType.Program, FieldType.Technical, newProgram, "Transferred to Production");
-            await Layout.AddMessage("Program transferred to production successfully.");
+            if (ProgramItem.Id == newProgram.Id) {
+                ProgramItem = newProgram;
+            }
+            await Layout.AddMessage("Program transferred from test to production successfully.");
         }
 
         protected override async Task OnInitializedAsync() {

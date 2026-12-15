@@ -44,6 +44,17 @@
         <IdList Title="Id" FieldItems="FieldItems" Id="@RequirementSetItem.Id"></IdList>
         <IdList Title="Edit Link" FieldItems="FieldItems" Id="@RequirementSetItem.EditLink"></IdList>
     </div>
+    @if (HasTest) {
+        <ilw-content>
+            <h2>Copy Requirement Set From Production to Test</h2>
+            <p>Since you have a test environment, you can refresh this requirement set from production. This will overwrite the existing requirement set <em>in the test environment</em>.</p>
+            <p><button @onclick="CopyFromProduction" class="ilw-button">Copy Requirement Set from Production</button></p>
+
+            <h2>Pull Test Requirement Set To Production</h2>
+            <p>Since you have a test environment, you can transfer the test requirement set to production. This will overwrite the existing requirement set <em>in the production environment</em>. Make sure you have the same requirement sets and courses in both the test environment and the production environment.</p>
+            <p><button @onclick="TransferToProduction" class="ilw-button">Transfer Requirement Set To Production</button></p>
+        </ilw-content>
+    }
     @if (CredentialsUsingRequirementSet.Count() == 0)
     {
         <DeleteNotice DeleteClicked="Delete" ItemTitle="@RequirementSetItem.InternalTitle"></DeleteNotice>

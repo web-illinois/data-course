@@ -9,9 +9,6 @@ namespace ProgramInformationV2.Data.Uploads {
         private readonly string _azureClientUrl = "";
         private readonly string _azureImageContainerName = "";
 
-        public UploadStorage() {
-        }
-
         public UploadStorage(string? azureClientUrl, string? azureAccountName, string? azureAccountKey, string? azureImageContainerName) {
             _azureClientUrl = azureClientUrl?.Trim('/') ?? "";
             _azureAccountName = azureAccountName ?? "";
@@ -44,17 +41,20 @@ namespace ProgramInformationV2.Data.Uploads {
             if (oldUrl == null || newSource == null || !IsPartOfPath(oldUrl)) {
                 return oldUrl ?? "";
             }
-            if (newSource.Contains('!')) {
-                return await Copy(Path.GetFileName(oldUrl).Replace(newSource.Trim('!') + "-", newSource + "-"), oldUrl);
-            }
-            return await Copy(Path.GetFileName(oldUrl).Replace(newSource + "!-", newSource + "-"), oldUrl);
+            return newSource.Contains('!') ?
+                await Copy(Path.GetFileName(oldUrl).Replace(newSource.Trim('!') + "-", newSource + "-"), oldUrl) :
+                await Copy(Path.GetFileName(oldUrl).Replace(newSource + "!-", newSource + "-"), oldUrl);
         }
 
         private async Task<string> Copy(string newFilename, string oldUrl) {
             var blobServiceClient = GetServiceClient();
             var containerClient = blobServiceClient.GetBlobContainerClient(GetContainer());
             var destBlobClient = containerClient.GetBlobClient(newFilename);
-            _ = await destBlobClient.StartCopyFromUriAsync(new Uri(oldUrl));
+            try {
+                _ = await destBlobClient.StartCopyFromUriAsync(new Uri(oldUrl));
+            } catch (Exception e) {
+                return e.Message;
+            }
             return GetFullPath(newFilename);
         }
 

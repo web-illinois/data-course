@@ -35,6 +35,18 @@ namespace ProgramInformationV2.Components.Pages.Transfer {
                 await Layout.AddMessage($"{deleteMessage}. Transferring programs to test -- this may take a while.");
                 var count = await VersionManager.CopyAllProgramsFromProduction(source);
                 await Layout.AddMessage($"Programs transferred to test environment: {count}.");
+            } else if (FileType == "Courses") {
+                await Layout.AddMessage("Deleting courses in test environment -- this may take a while.");
+                var deleteMessage = await BulkEditor.DeleteAllCourses(source + "!");
+                await Layout.AddMessage($"{deleteMessage}. Transferring courses to test -- this may take a while.");
+                var count = await VersionManager.CopyAllCoursesFromProduction(source);
+                await Layout.AddMessage($"Courses transferred to test environment: {count}.");
+            } else if (FileType == "RequirementSets") {
+                await Layout.AddMessage("Deleting requirement sets in test environment -- this may take a while.");
+                var deleteMessage = await BulkEditor.DeleteAllRequirementSets(source + "!");
+                await Layout.AddMessage($"{deleteMessage}. Transferring requirement sets to test -- this may take a while.");
+                var count = await VersionManager.CopyAllRequirementSetsFromProduction(source);
+                await Layout.AddMessage($"Requirement sets transferred to test environment: {count}.");
             } else {
                 await Layout.AddMessage("Please choose a file type to download");
             }

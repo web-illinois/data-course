@@ -50,7 +50,7 @@ namespace ProgramInformationV2.Data.DataHelpers {
         public async Task<Source> GetSource(string sourceCode) => await _programRepository.ReadAsync(c => c.Sources.FirstOrDefault(s => s.Code == sourceCode.ToLowerInvariant())) ?? new Source();
 
         public async Task<bool> DoesSourceHaveTest(string sourceCode) {
-            var sourceCodeTest = sourceCode.ToLowerInvariant() + "!";
+            var sourceCodeTest = sourceCode.ToLowerInvariant().Replace("!", "") + "!";
             return await _programRepository.ReadAsync(c => c.Sources.Any(s => s.Code == sourceCodeTest));
         }
 

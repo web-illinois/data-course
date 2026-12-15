@@ -30,15 +30,27 @@ namespace ProgramInformationV2.Components.Pages.Transfer {
         public async Task Load() {
             var source = await Layout.CheckSource();
             if (source.EndsWith("!")) {
-                await Layout.AddMessage("You are in a test environment -- this is not available in this environment.");
+                await Layout.AddMessage("You are in a test environment -- you can only transfer data to production from a production environment.");
             } else if (FileType == "Programs") {
                 await Layout.AddMessage("Deleting programs -- this may take a while.");
                 var deleteMessage = await BulkEditor.DeleteAllPrograms(source);
                 await Layout.AddMessage($"{deleteMessage}. Transferring programs -- this may take a while.");
                 var count = await VersionManager.TransferAllProgramsToProduction(source);
                 await Layout.AddMessage($"Programs transferred to production: {count}.");
+            } else if (FileType == "Courses") {
+                await Layout.AddMessage("Deleting courses -- this may take a while.");
+                var deleteMessage = await BulkEditor.DeleteAllCourses(source);
+                await Layout.AddMessage($"{deleteMessage}. Transferring courses -- this may take a while.");
+                var count = await VersionManager.TransferAllCoursesToProduction(source);
+                await Layout.AddMessage($"Courses transferred to production: {count}.");
+            } else if (FileType == "RequirementSets") {
+                await Layout.AddMessage("Deleting requirement sets -- this may take a while.");
+                var deleteMessage = await BulkEditor.DeleteAllRequirementSets(source);
+                await Layout.AddMessage($"{deleteMessage}. Transferring requirement sets -- this may take a while.");
+                var count = await VersionManager.TransferAllRequirementSetsToProduction(source);
+                await Layout.AddMessage($"Requirement sets transferred to production: {count}.");
             } else {
-                await Layout.AddMessage("Please choose a file type to download");
+                await Layout.AddMessage("Please choose a file type to transfer");
             }
         }
 
