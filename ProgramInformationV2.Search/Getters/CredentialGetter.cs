@@ -55,6 +55,9 @@ namespace ProgramInformationV2.Search.Getters {
             if (lengths.Any()) {
                 credentialList = [.. credentialList.Where(c => c.LengthList.Any(l => lengths.Contains(l)))];
             }
+            if (formats.Any()) {
+                credentialList = [.. credentialList.Where(c => c.FormatTypeString.Any(f => formats.Contains(f)))];
+            }
             if (credentials.Any()) {
                 credentialList = [.. credentialList.Where(c => credentials.Contains(c.CredentialTypeString))];
             }
